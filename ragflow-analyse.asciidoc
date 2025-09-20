@@ -1,0 +1,77 @@
+Ragflow 是一个 开源的 RAG（检索增强生成）引擎，融合了 Agent 能力，提供了从文档解析、知识库构建、检索、重排序到 LLM 调用的全流程。它的架构是前后端分离，后端主要用 Python，前端用 TypeScript（Vue/React 技术栈），并通过 Docker Compose 管理依赖服务（如 MinIO、Elasticsearch、Redis、MySQL）。
+
+📂 主要源码目录结构
+目录/文件	作用
+agent/	Agent 模板与执行逻辑，支持多步推理、工具调用等。
+agentic_reasoning/	高级推理与信息抽取模块，优化推理速度与精度。
+api/	后端 API 接口层，封装了知识库管理、检索、模型调用等 HTTP 服务。
+conf/	配置文件模板（如 service_conf.yaml.template），用于定义 LLM、嵌入模型、存储等参数。
+deepdoc/	文档解析与结构化模块，支持 PDF、Word、Excel、图片等复杂格式的解析与分块。
+docker/	Docker Compose 配置与环境变量模板，定义各服务（后端、前端、数据库、存储等）的启动方式。
+example/	示例代码与使用样例。
+graphrag/	图谱化的 RAG 处理模块，支持基于知识图谱的检索增强。
+helm/	Helm Chart 部署配置（Kubernetes 环境）。
+mcp/	MCP Server 相关代码，扩展 Ragflow 的多代理能力。
+plugin/	插件机制，支持扩展工具调用（如 SQL 执行、Web 搜索等）。
+rag/	核心 RAG 引擎，包括检索、重排序、分块策略、引用追溯等。
+sandbox/	沙箱执行环境（如代码执行器），可安全运行用户代码。
+sdk/python/	Python SDK，方便外部系统调用 Ragflow API。
+web/	前端源码，提供 Web UI（知识库管理、问答界面、配置界面等）。
+Dockerfile / docker-compose.yml	镜像构建与服务编排文件。
+README.md	项目介绍、快速启动、配置说明。
+🔑 核心技术特性
+DeepDoc 文档解析：支持复杂版式、表格、扫描件 OCR，生成结构化块。
+
+模板化分块：可配置 chunk 策略，支持可视化与人工干预。
+
+多源数据支持：Word、PPT、Excel、TXT、图片、网页等。
+
+多路召回 + 重排序：结合向量检索与关键词检索，提升召回质量。
+
+引用可追溯：回答中附带来源锚点，减少幻觉。
+
+Agent 工作流：可配置多步推理、调用外部工具（SQL、搜索等）。
+
+多模型适配：支持 OpenAI、Qwen、ChatGLM 等，以及本地模型部署。
+
+插件化扩展：可添加自定义工具和推理模块。
+
+🛠 对“财恒管家”改造的切入点
+结合你之前的需求，这几个模块是重点改造对象：
+
+deepdoc/
+
+增强对财务报表、凭证、流水的表格解析与字段映射。
+
+rag/
+
+定制检索策略（按账期、科目、金额过滤），优化表格块的召回与重排。
+
+agent/ + agentic_reasoning/
+
+增加“账务核对”Agent 模板，封装对账规则调用 + LLM 解释。
+
+api/
+
+新增对账任务 API、异常检测 API、报表生成 API。
+
+web/
+
+改造 UI 为财务工作台，增加批量导入、对账进度、异常可视化、审计追溯。
+
+conf/
+
+配置本地 LLM（替代 API Key），保证离线可运行。
+
+docker/
+
+打包成比赛可提交的一键部署镜像。
+
+🚀 总结
+Ragflow 的源码结构清晰，模块化程度高，非常适合做二次开发。你可以：
+
+保留 deepdoc + rag + agent 作为核心引擎。
+
+在 api + web 层加上财务业务逻辑和 UI。
+
+用 docker 打包成离线可运行的比赛版本。
